@@ -415,3 +415,69 @@ test vault_rejects_negative_withdrawal() {
     },
   )
 }
+
+test vault_rejects_duplicate_owner_payouts() {
+  let datum = VaultDatum {
+    owner: #"00000000000000000000000000000000000000000000000000000000",
+  }
+
+  let placeholder_utxo = OutputReference { transaction_id: "", output_index: 0 }
+
+  let original_output = mock_vault_output(datum, from_lovelace(100_000_000))
+
+  let continuation_output = mock_vault_output(datum, from_lovelace(70_000_000))
+
+  let payout_output_1 = mock_owner_output(datum, from_lovelace(30_000_000))
+
+  let payout_output_2 = mock_owner_output(datum, from_lovelace(30_000_000))
+
+  !vault.spend(
+    Some(datum),
+    Withdraw { amount: 30_000_000 },
+    placeholder_utxo,
+    Transaction {
+      ..transaction.placeholder,
+      inputs: [
+        Input { output_reference: placeholder_utxo, output: original_output },
+      ],
+      outputs: [continuation_output, payout_output_1, payout_output_2],
+      extra_signatories: [datum.owner],
+    },
+  )
+}
+
+test vault_rejects_duplicate_continuations() {
+  let datum = VaultDatum {
+    owner: #"00000000000000000000000000000000000000000000000000000000",
+  }
+
+  let placeholder_utxo = OutputReference { transaction_id: "", output_index: 0 }
+
+  let original_output = mock_vault_output(datum, from_lovelace(100_000_000))
+
+  let continuation_output_1 = mock_vault_output(
+    datum,
+    from_lovelace(70_000_000),
+  )
+
+  let continuation_output_2 = mock_vault_output(
+    datum,
+    from_lovelace(70_000_000),
+  )
+
+  let payout_output = mock_owner_output(datum, from_lovelace(30_000_000))
+
+  !vault.spend(
+    Some(datum),
+    Withdraw { amount: 30_000_000 },
+    placeholder_utxo,
+    Transaction {
+      ..transaction.placeholder,
+      inputs: [
+        Input { output_reference: placeholder_utxo, output: original_output },
+      ],
+      outputs: [continuation_output_1, continuation_output_2, payout_output],
+      extra_signatories: [datum.owner],
+    },
+  )
+}

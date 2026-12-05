@@ -25,6 +25,15 @@ connectButton.addEventListener("click", async () => {
     }
 
     const permission = await wallet.enable();
+    console.log("Iniciando conexión CIP-30");
+
+const cip30Api = await window.cardano.typhoncip30.enable();
+
+console.log("Conexión CIP-30 terminada:", cip30Api);
+    
+
+console.log("API CIP-30:", cip30Api);
+console.log("API completa:", cip30Api);
 
     if (!permission.status) {
       throw new Error("No se autorizó la conexión con Typhon.");
@@ -49,3 +58,9 @@ connectButton.addEventListener("click", async () => {
     status.textContent = "Error: " + error.message;
   }
 });
+
+console.log("Métodos disponibles en Typhon:");
+console.log(Object.keys(window.cardano.typhoncip30.typhon));
+console.log("Conector CIP-30:", Object.keys(window.cardano.typhoncip30));
+console.log("Método enable CIP-30:", typeof window.cardano.typhoncip30.enable);
+import("@lucid-evolution/lucid").then(m => console.log("Lucid:", typeof m.Lucid, typeof m.Koios)).catch(console.error);

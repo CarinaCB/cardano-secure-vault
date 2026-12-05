@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Prueba Lucid</title>
+</head>
+<body>
+  <h1>Prueba de Lucid</h1>
+  <p id="resultado">Comprobando...</p>
+
+ 
+
+<script type="module">
+  const resultado = document.querySelector("#resultado");
+
+  try {
+    resultado.textContent = "1. Importando Lucid...";
+
+    const modulo = await import("@lucid-evolution/lucid");
+
+    console.log("Lucid importado:", modulo);
+    resultado.textContent = "2. Lucid importado. Inicializando...";
+
+    const lucid = await modulo.Lucid(
+      new modulo.Koios("/koios"),
+      "Preprod"
+    );
+
+    console.log("Lucid inicializado:", lucid);
+    resultado.textContent = "¡Lucid inicializado correctamente!";
+  } catch (error) {
+    console.error("Error completo:", error);
+    resultado.textContent = "ERROR: " + error.message;
+  }
+</script>
+
+

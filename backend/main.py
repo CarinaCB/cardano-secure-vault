@@ -1,8 +1,8 @@
-import requests
 from importlib.metadata import version
+import requests
 
 from config import NETWORK, PROJECT_NAME, KOIOS_URL
-from contract import generate_vault_address
+from contract import generate_vault_address, get_vault_balance
 
 
 def get_blockchain_status():
@@ -33,10 +33,15 @@ def main():
 
         print("\n--- VAULT ---")
         address = generate_vault_address()
-        print(f"Dirección: {address}")
+        balance = get_vault_balance()
 
-    except requests.RequestException as error:
-        print("\nError al conectar con Cardano:")
+        print(f"Dirección: {address}")
+        print(f"UTXO: {balance['utxo_count']}")
+        print(f"Lovelace: {balance['lovelace']}")
+        print(f"Saldo: {balance['ada']} ADA")
+
+    except (requests.RequestException, ValueError, KeyError) as error:
+        print("\nError al consultar Cardano:")
         print(error)
 
 

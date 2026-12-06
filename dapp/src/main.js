@@ -1,4 +1,5 @@
-﻿import "./style.css";
+﻿
+import "./style.css";
 
 document.querySelector("#app").innerHTML = `
   <main>
@@ -16,51 +17,78 @@ const status = document.querySelector("#status");
 
 connectButton.addEventListener("click", async () => {
   try {
+    connectButton.disabled = true;
     status.textContent = "Conectando con Typhon...";
 
     const wallet = window.cardano?.typhoncip30?.typhon;
+    const connector = window.cardano?.typhoncip30;
 
-    if (!wallet) {
+    if (!wallet || typeof connector?.enable !== "function") {
       throw new Error("No se encontró Typhon.");
     }
 
     const permission = await wallet.enable();
-    console.log("Iniciando conexión CIP-30");
-
-const cip30Api = await window.cardano.typhoncip30.enable();
-
-console.log("Conexión CIP-30 terminada:", cip30Api);
-    
-
-console.log("API CIP-30:", cip30Api);
-console.log("API completa:", cip30Api);
 
     if (!permission.status) {
       throw new Error("No se autorizó la conexión con Typhon.");
     }
 
+    const cip30Api = await connector.enable();
+
+    if (!cip30Api || typeof cip30Api.getUtxos !== "function") {
+      throw new Error("No se pudo obtener la API CIP-30 de Typhon.");
+    }
+
     const network = await wallet.getNetworkId();
     const address = await wallet.getAddress();
-    const balance = await wallet.getBalance();
 
-    if (!network.status || !address.status || !balance.status) {
+    if (!network.status || !address.status) {
       throw new Error("Typhon no pudo devolver los datos de la cartera.");
     }
 
+    if (network.data !== 0) {
+      throw new Error("La cartera no está en una red de pruebas.");
+    }
+
+    status.textContent = "Inicializando Lucid...";
+
+    const { Lucid, Koios } = await import("@lucid-evolution/lucid");
+
+    const lucid = await Lucid(
+      new Koios("/koios"),
+      "Preprod"
+    );
+
+    lucid.selectWallet.fromAPI(cip30Api);
+
+    status.textContent = "Consultando UTXO de la cartera...";
+
+    const lucidAddress = await lucid.wallet().address();
+    const utxos = await lucid.wallet().getUtxos();
+
+    const totalLovelace = utxos.reduce(
+      (total, utxo) => total + (utxo.assets.lovelace ?? 0n),
+      0n
+    );
+
+    const totalAda = Number(totalLovelace) / 1_000_000;
+
     status.innerHTML = `
-      <p>Estado: cartera conectada</p>
-      <p>Red: ${network.data === 1 ? "Mainnet" : "Testnet"}</p>
+      <p>Estado: Typhon y Lucid conectados</p>
+      <p>Red: PreProd</p>
       <p>Dirección: ${address.data}</p>
-      <p>Saldo en lovelace: ${balance.data.ada}</p>
+      <p>Dirección reconocida por Lucid: ${lucidAddress}</p>
+      <p>UTXO encontrados: ${utxos.length}</p>
+      <p>Saldo consultado por Lucid: ${totalAda.toLocaleString("es-ES")} ADA</p>
     `;
+
+    console.log("Lucid conectado correctamente.");
+    console.log("UTXO:", utxos);
 
   } catch (error) {
     status.textContent = "Error: " + error.message;
+    console.error("Error de integración:", error);
+  } finally {
+    connectButton.disabled = false;
   }
 });
-
-console.log("Métodos disponibles en Typhon:");
-console.log(Object.keys(window.cardano.typhoncip30.typhon));
-console.log("Conector CIP-30:", Object.keys(window.cardano.typhoncip30));
-console.log("Método enable CIP-30:", typeof window.cardano.typhoncip30.enable);
-import("@lucid-evolution/lucid").then(m => console.log("Lucid:", typeof m.Lucid, typeof m.Koios)).catch(console.error);

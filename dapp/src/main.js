@@ -52,7 +52,7 @@ connectButton.addEventListener("click", async () => {
 
     status.textContent = "Inicializando Lucid...";
 
-    const { Lucid, Koios } = await import("@lucid-evolution/lucid");
+    const { Lucid, Koios, getAddressDetails } = await import("@lucid-evolution/lucid");
 
     const lucid = await Lucid(
       new Koios("/koios"),
@@ -64,6 +64,11 @@ connectButton.addEventListener("click", async () => {
     status.textContent = "Consultando UTXO de la cartera...";
 
     const lucidAddress = await lucid.wallet().address();
+    const paymentCredential = getAddressDetails(lucidAddress)?.paymentCredential;
+    const ownerHash = paymentCredential?.type === "Key" ? paymentCredential.hash : null;
+  
+
+    console.log("VerificationKeyHash del propietario:", ownerHash);
     const utxos = await lucid.wallet().getUtxos();
 
     const totalLovelace = utxos.reduce(
@@ -80,6 +85,7 @@ connectButton.addEventListener("click", async () => {
       <p>Dirección reconocida por Lucid: ${lucidAddress}</p>
       <p>UTXO encontrados: ${utxos.length}</p>
       <p>Saldo consultado por Lucid: ${totalAda.toLocaleString("es-ES")} ADA</p>
+      <p>VerificationKeyHash del propietario: ${ownerHash ?? "No disponible"}</p>
     `;
 
     console.log("Lucid conectado correctamente.");

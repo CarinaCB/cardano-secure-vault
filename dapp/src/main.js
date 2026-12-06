@@ -1,5 +1,14 @@
 ﻿
 import "./style.css";
+import blueprint from "../../plutus.json";
+
+const validator = blueprint.validators.find(
+  (item) => item.title === "vault.vault.spend"
+);
+
+console.log("Validador encontrado:", validator?.title);
+console.log("Hash del contrato:", validator?.hash);
+console.log("Código compilado disponible:", Boolean(validator?.compiledCode));
 
 document.querySelector("#app").innerHTML = `
   <main>
@@ -98,3 +107,4 @@ connectButton.addEventListener("click", async () => {
     connectButton.disabled = false;
   }
 });
+
